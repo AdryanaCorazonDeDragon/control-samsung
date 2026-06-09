@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "mRVVNT99zkhG7XjXYBMV8"
+uri = "file://artifacts/mobile/assets/images/icon.png"
+type = "image"
+title = "remote control app icon"
