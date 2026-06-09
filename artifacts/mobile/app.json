@@ -1,22 +1,29 @@
 {
   "expo": {
-    "name": "Control Remoto",
+    "name": "Samsung Remote",
     "slug": "mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mobile",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/images/icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#0c0c12"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.proyect.remote"
     },
-    "android": {},
+    "android": {
+      "package": "com.proyect.remote",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#0c0c12"
+      }
+    },
     "web": {
       "favicon": "./assets/images/icon.png"
     },
