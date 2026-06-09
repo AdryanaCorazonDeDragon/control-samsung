@@ -1,0 +1,54 @@
+📋 Ficha Técnica del Proyecto: Samsung Remote
+Nombre del Proyecto: SamsungRemoteKotlin
+
+Nombre del Paquete (Package ID): com.proyect.remote
+
+Lenguaje de Programación: Kotlin (100% Nativo)
+
+Compatibilidad Mínima: Android 10.0 (API 29)
+
+Interfaz de Usuario (UI): XML Tradicional utilizando ConstraintLayout (Ligero para el procesador).
+
+🛠️ Requisitos de Conectividad y Hardware
+La app debe ser capaz de alternar entre dos modos de comunicación para controlar una Smart TV Samsung QN85B:
+
+Modo Wi-Fi:
+
+Usa el protocolo WebSockets para enviar comandos en formato JSON a través de la red local.
+
+Es el método estándar de las TVs modernas de Samsung (sistema Tizen).
+
+Modo Bluetooth (BLE - Bluetooth Low Energy):
+
+Objetivo principal: Evitar que la app pierda la conexión o tenga que restablecer el socket cada vez que desbloqueas el celular, además de ahorrar batería.
+
+Emula un perfil HID (dispositivo de entrada) o comandos BLE nativos de Samsung.
+
+Permisos requeridos en el sistema: Internet, Acceso al estado de la red, Bluetooth, Administrador de Bluetooth y Ubicación Alta Precisión (ACCESS_FINE_LOCATION requerido por Android 10 para escanear BLE).
+
+🎨 Distribución y Funcionalidades de la Interfaz (UI)
+La pantalla principal debe contener los siguientes 10 elementos clave, organizados de forma simétrica:
+
+1. Zona Superior (Menú y Control Rápido)
+Botón de Apagado (Power): Un botón estático (rojo) para apagar la TV.
+
+Botón Menú de la TV: Abre las configuraciones nativas de la pantalla.
+
+Botón de Teclado (⌨️): Al presionarlo, despliega de forma forzada el teclado del celular. Captura lo que tecleas mediante un componente invisible (EditText) y envía las letras al buscador de la TV.
+
+Botón de 3 Puntos (⋮): Abre un menú desplegable local en la app para activar/desactivar el modo Wi-Fi o el modo Bluetooth.
+
+2. Zona Central (Controles Estáticos)
+Bloque de Volumen: Dos botones estáticos (VOL + y VOL -) colocados en vertical en el lado izquierdo.
+
+Bloque de Canales: Dos botones estáticos (CH + y CH -) colocados en vertical en el lado derecho.
+
+3. Zona Central-Baja (Panel Táctil / D-Pad)
+Touchpad: Un cuadro gris en el centro de la pantalla que detecta gestos:
+
+Deslizar arriba/abajo/izquierda/derecha: Emula las flechas de navegación del control físico.
+
+Un toque simple (Tap): Envía la orden de OK o ENTER.
+
+4. Zona Inferior (Accesos Directos)
+4 Botones Remapeables: Dispuestos en una cuadrícula de 2x2. Al presionarlos, abren una app específica en la TV (como Netflix, YouTube, etc.) utilizando el ID de la aplicación. Estos IDs se guardarán en la memoria del teléfono mediante SharedPreferences.
