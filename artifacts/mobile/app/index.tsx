@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   Platform,
-  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
@@ -14,7 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useColors } from "@/hooks/useColors";
 import { useRemote } from "@/context/RemoteContext";
 import { RemoteButton } from "@/components/RemoteButton";
-import { DPad } from "@/components/DPad";
+import { TouchPad } from "@/components/TouchPad";
 import { ConnectionModal } from "@/components/ConnectionModal";
 import { KeyboardModal } from "@/components/KeyboardModal";
 import { ShortcutButton } from "@/components/ShortcutButton";
@@ -26,7 +25,6 @@ export default function RemoteScreen() {
   const [settingsVisible, setSettingsVisible] = useState(false);
   const [keyboardVisible, setKeyboardVisible] = useState(false);
 
-  const isConnected = status === "connected";
   const topPad = Platform.OS === "web" ? 67 : insets.top;
   const bottomPad = Platform.OS === "web" ? 34 : insets.bottom;
 
@@ -43,23 +41,25 @@ export default function RemoteScreen() {
     <View
       style={[
         styles.root,
-        { backgroundColor: colors.background, paddingTop: topPad, paddingBottom: bottomPad },
+        {
+          backgroundColor: colors.background,
+          paddingTop: topPad,
+          paddingBottom: bottomPad,
+        },
       ]}
     >
       <StatusBar barStyle="light-content" backgroundColor={colors.background} />
 
       {/* ─── TOP BAR ──────────────────────────────────── */}
       <View style={styles.topBar}>
-        {/* Keyboard button */}
         <TouchableOpacity
           onPress={() => setKeyboardVisible(true)}
-          style={[styles.topBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+          style={[styles.iconBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
           testID="keyboard-btn"
         >
-          <Ionicons name="keypad-outline" size={20} color={colors.foreground} />
+          <Ionicons name="keypad-outline" size={19} color={colors.foreground} />
         </TouchableOpacity>
 
-        {/* Status + device */}
         <TouchableOpacity
           onPress={() => setSettingsVisible(true)}
           style={styles.statusPill}
@@ -74,122 +74,135 @@ export default function RemoteScreen() {
           </Text>
           <Ionicons
             name={mode === "wifi" ? "wifi" : "bluetooth"}
-            size={13}
+            size={12}
             color={colors.mutedForeground}
           />
         </TouchableOpacity>
 
-        {/* 3-dot options */}
         <TouchableOpacity
           onPress={() => setSettingsVisible(true)}
-          style={[styles.topBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
+          style={[styles.iconBtn, { backgroundColor: colors.card, borderColor: colors.border }]}
           testID="settings-btn"
         >
-          <Ionicons name="ellipsis-vertical" size={20} color={colors.foreground} />
+          <Ionicons name="ellipsis-vertical" size={19} color={colors.foreground} />
         </TouchableOpacity>
 
-        {/* Power */}
-        <RemoteButton
+        <TouchableOpacity
           onPress={() => sendKey("KEY_POWER")}
-          variant="danger"
-          size="md"
-          icon={<Ionicons name="power" size={20} color="#fff" />}
+          style={styles.powerBtn}
           testID="power-btn"
-        />
+          activeOpacity={0.8}
+        >
+          <Ionicons name="power" size={20} color="#fff" />
+        </TouchableOpacity>
       </View>
 
-      {/* ─── VOLUME + DPAD + CHANNEL ──────────────────── */}
-      <View style={styles.mainRow}>
+      {/* ─── VOLUME + TOUCHPAD + CHANNEL ─────────────── */}
+      <View style={styles.centerSection}>
         {/* Volume column */}
         <View style={styles.sideCol}>
           <Text style={[styles.colLabel, { color: colors.mutedForeground }]}>VOL</Text>
-          <RemoteButton
-            onPress={() => sendKey("KEY_VOLUP")}
-            icon={<Ionicons name="add" size={22} color={colors.foreground} />}
-            size="md"
-            testID="vol-up"
-          />
-          <View style={styles.colGap} />
-          <RemoteButton
-            onPress={() => sendKey("KEY_VOLDOWN")}
-            icon={<Ionicons name="remove" size={22} color={colors.foreground} />}
-            size="md"
-            testID="vol-down"
-          />
+          <View
+            style={[
+              styles.sideGroup,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            <TouchableOpacity
+              onPress={() => sendKey("KEY_VOLUP")}
+              style={styles.sideBtn}
+              testID="vol-up"
+            >
+              <Ionicons name="add" size={22} color={colors.foreground} />
+            </TouchableOpacity>
+            <View style={[styles.sideDivider, { backgroundColor: colors.border }]} />
+            <TouchableOpacity
+              onPress={() => sendKey("KEY_VOLDOWN")}
+              style={styles.sideBtn}
+              testID="vol-down"
+            >
+              <Ionicons name="remove" size={22} color={colors.foreground} />
+            </TouchableOpacity>
+          </View>
         </View>
 
-        {/* DPad */}
-        <View style={styles.dpadWrap}>
-          <DPad
+        {/* TouchPad */}
+        <View style={styles.padWrap}>
+          <TouchPad
             onUp={() => sendKey("KEY_UP")}
             onDown={() => sendKey("KEY_DOWN")}
             onLeft={() => sendKey("KEY_LEFT")}
             onRight={() => sendKey("KEY_RIGHT")}
             onOk={() => sendKey("KEY_ENTER")}
+            width={190}
+            height={190}
           />
         </View>
 
         {/* Channel column */}
         <View style={styles.sideCol}>
           <Text style={[styles.colLabel, { color: colors.mutedForeground }]}>CH</Text>
-          <RemoteButton
-            onPress={() => sendKey("KEY_CHUP")}
-            icon={<Ionicons name="chevron-up" size={22} color={colors.foreground} />}
-            size="md"
-            testID="ch-up"
-          />
-          <View style={styles.colGap} />
-          <RemoteButton
-            onPress={() => sendKey("KEY_CHDOWN")}
-            icon={<Ionicons name="chevron-down" size={22} color={colors.foreground} />}
-            size="md"
-            testID="ch-down"
-          />
+          <View
+            style={[
+              styles.sideGroup,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            <TouchableOpacity
+              onPress={() => sendKey("KEY_CHUP")}
+              style={styles.sideBtn}
+              testID="ch-up"
+            >
+              <Ionicons name="chevron-up" size={22} color={colors.foreground} />
+            </TouchableOpacity>
+            <View style={[styles.sideDivider, { backgroundColor: colors.border }]} />
+            <TouchableOpacity
+              onPress={() => sendKey("KEY_CHDOWN")}
+              style={styles.sideBtn}
+              testID="ch-down"
+            >
+              <Ionicons name="chevron-down" size={22} color={colors.foreground} />
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
       {/* ─── FUNCTION ROW ─────────────────────────────── */}
       <View style={styles.funcRow}>
-        <RemoteButton
-          onPress={() => sendKey("KEY_MENU")}
-          icon={<Ionicons name="menu" size={20} color={colors.foreground} />}
-          label="MENU"
-          size="md"
-        />
-        <RemoteButton
-          onPress={() => sendKey("KEY_HOME")}
-          icon={<Ionicons name="home-outline" size={20} color={colors.foreground} />}
-          label="HOME"
-          size="md"
-        />
-        <RemoteButton
-          onPress={() => sendKey("KEY_RETURN")}
-          icon={<Ionicons name="arrow-back" size={20} color={colors.foreground} />}
-          label="BACK"
-          size="md"
-        />
-        <RemoteButton
-          onPress={() => sendKey("KEY_MUTE")}
-          icon={<Ionicons name="volume-mute-outline" size={20} color={colors.foreground} />}
-          label="MUTE"
-          size="md"
-        />
+        {[
+          { key: "KEY_MENU", icon: "menu" as const, label: "MENU" },
+          { key: "KEY_HOME", icon: "home-outline" as const, label: "HOME" },
+          { key: "KEY_RETURN", icon: "arrow-back" as const, label: "BACK" },
+          { key: "KEY_MUTE", icon: "volume-mute-outline" as const, label: "MUTE" },
+        ].map(({ key, icon, label }) => (
+          <TouchableOpacity
+            key={key}
+            onPress={() => sendKey(key)}
+            style={[
+              styles.funcBtn,
+              { backgroundColor: colors.card, borderColor: colors.border },
+            ]}
+          >
+            <Ionicons name={icon} size={18} color={colors.foreground} />
+            <Text style={[styles.funcLabel, { color: colors.mutedForeground }]}>
+              {label}
+            </Text>
+          </TouchableOpacity>
+        ))}
       </View>
 
       {/* ─── APP SHORTCUTS ────────────────────────────── */}
-      <View style={styles.shortcutsSection}>
-        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>
-          Accesos rápidos  ·  mantén presionado para editar
+      <View style={styles.shortcuts}>
+        <Text style={[styles.shortcutsHint, { color: colors.mutedForeground }]}>
+          mantén presionado para editar
         </Text>
-        <View style={styles.shortcutsGrid}>
-          <View style={styles.shortcutsRow}>
-            <ShortcutButton index={0} shortcut={shortcuts[0]} />
-            <ShortcutButton index={1} shortcut={shortcuts[1]} />
-          </View>
-          <View style={styles.shortcutsRow}>
-            <ShortcutButton index={2} shortcut={shortcuts[2]} />
-            <ShortcutButton index={3} shortcut={shortcuts[3]} />
-          </View>
+        <View style={styles.shortcutsRow}>
+          <ShortcutButton index={0} shortcut={shortcuts[0]} />
+          <ShortcutButton index={1} shortcut={shortcuts[1]} />
+        </View>
+        <View style={styles.shortcutsRow}>
+          <ShortcutButton index={2} shortcut={shortcuts[2]} />
+          <ShortcutButton index={3} shortcut={shortcuts[3]} />
         </View>
       </View>
 
@@ -210,17 +223,19 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+
+  /* Top bar */
   topBar: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    paddingVertical: 10,
     gap: 10,
   },
-  topBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
+  iconBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 11,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
@@ -233,59 +248,103 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   statusDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 3.5,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   statusLabel: {
     fontFamily: "Inter_500Medium",
     fontSize: 13,
   },
-  mainRow: {
+  powerBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: "#e8302a",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#e8302a",
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.5,
+    shadowRadius: 8,
+    elevation: 5,
+  },
+
+  /* Center section: VOL | TOUCHPAD | CH */
+  centerSection: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 8,
+    justifyContent: "center",
+    paddingHorizontal: 18,
+    paddingVertical: 16,
+    gap: 14,
   },
   sideCol: {
     alignItems: "center",
-    gap: 0,
-    width: 56,
+    gap: 8,
   },
   colLabel: {
-    fontFamily: "Inter_500Medium",
+    fontFamily: "Inter_600SemiBold",
     fontSize: 10,
     textTransform: "uppercase",
-    letterSpacing: 1,
-    marginBottom: 8,
+    letterSpacing: 1.2,
   },
-  colGap: {
-    height: 10,
+  sideGroup: {
+    borderRadius: 18,
+    borderWidth: 1,
+    overflow: "hidden",
+    width: 52,
   },
-  dpadWrap: {
-    flex: 1,
+  sideBtn: {
+    width: 52,
+    height: 52,
     alignItems: "center",
+    justifyContent: "center",
   },
+  sideDivider: {
+    height: 1,
+    marginHorizontal: 10,
+  },
+  padWrap: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  /* Function row */
   funcRow: {
     flexDirection: "row",
-    justifyContent: "space-evenly",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
+    paddingHorizontal: 18,
+    gap: 10,
+    paddingVertical: 4,
   },
-  shortcutsSection: {
-    paddingHorizontal: 16,
+  funcBtn: {
     flex: 1,
+    paddingVertical: 10,
+    borderRadius: 14,
+    borderWidth: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
   },
-  sectionLabel: {
+  funcLabel: {
+    fontFamily: "Inter_500Medium",
+    fontSize: 9,
+    textTransform: "uppercase",
+    letterSpacing: 0.8,
+  },
+
+  /* Shortcuts */
+  shortcuts: {
+    flex: 1,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    gap: 10,
+  },
+  shortcutsHint: {
     fontFamily: "Inter_400Regular",
     fontSize: 11,
-    marginBottom: 10,
     textAlign: "center",
     letterSpacing: 0.3,
-  },
-  shortcutsGrid: {
-    gap: 10,
   },
   shortcutsRow: {
     flexDirection: "row",
